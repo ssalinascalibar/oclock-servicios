@@ -98,9 +98,9 @@ export const services = [
             },
         ],
         specifications: [],
-        image: '/images/our-services/transporte-pasajeros.webp',
+        image: '/images/our-services/transporte-pasajeros-mvito.webp',
         imageAlt: 'Pasajeros utilizando un servicio de transporte privado frente a un edificio corporativo.',
-        detailImage: '/images/service-details/transporte-privado-ejecutivos-colaboradores.webp',
+        detailImage: '/images/service-details/transporte-privado.webp',
         detailImageAlt: 'Conductor recibiendo a dos pasajeros junto a la puerta abierta de una van.',
     },
     {
