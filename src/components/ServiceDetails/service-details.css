@@ -69,11 +69,6 @@
     border-top: 2px solid var(--color-accent);
 }
 
-.service-details-number {
-    font-size: 1.25em;
-    font-variant-numeric: tabular-nums;
-}
-
 .service-details-title {
     color: var(--color-primary);
     font-size: 2rem;

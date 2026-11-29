@@ -16,7 +16,6 @@ interface Props {
     }[];
     detailImage: string;
     detailImageAlt: string;
-    serviceNumber: number;
     reverse?: boolean;
 }
 
@@ -29,7 +28,6 @@ const {
     specifications = [],
     detailImage,
     detailImageAlt,
-    serviceNumber,
     reverse = false,
 } = Astro.props;
 ---
@@ -55,7 +53,6 @@ const {
         <div class="service-details-content">
             <header class="service-details-heading">
                 <p class="service-details-intro">
-                    <span class="service-details-number">{String(serviceNumber).padStart(2, '0')}</span>
                     <span>{label}</span>
                 </p>
                 <h2 class="service-details-title" id={`${id}-title`}>{title}</h2>
