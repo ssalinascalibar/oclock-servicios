@@ -129,7 +129,7 @@ export const services = [
         ],
         specifications: [],
         // Fotografías provisionales compartidas con Producción de eventos.
-        image: '/images/our-services/catering-produccion-eventos.webp',
+        image: '/images/our-services/catering.webp',
         imageAlt: 'Montaje de mesas y espacios de alimentación para un evento corporativo al aire libre.',
         detailImage: '/images/service-details/catering-eventos-corporativos.webp',
         detailImageAlt: 'Personal de catering preparando una mesa de bocados mientras los asistentes conversan en una terraza.',
