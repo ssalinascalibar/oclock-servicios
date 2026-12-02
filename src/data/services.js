@@ -100,7 +100,7 @@ export const services = [
         specifications: [],
         image: '/images/our-services/transporte-pasajeros-ptraveller.webp',
         imageAlt: 'Pasajeros utilizando un servicio de transporte privado frente a un edificio corporativo.',
-        detailImage: '/images/service-details/transporte-privado.webp',
+        detailImage: '/images/service-details/transporte-privado-ptraveller.webp',
         detailImageAlt: 'Conductor recibiendo a dos pasajeros junto a la puerta abierta de una van.',
     },
     {
