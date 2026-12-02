@@ -156,7 +156,7 @@ export const services = [
         ],
         specifications: [],
         // Fotografías provisionales compartidas con Catering.
-        image: '/images/our-services/catering-produccion-eventos.webp',
+        image: '/images/our-services/produccion-eventos-oclock.webp',
         imageAlt: 'Montaje de mesas y espacios de alimentación para un evento corporativo al aire libre.',
         detailImage: '/images/service-details/produccion-eventos.webp',
         detailImageAlt: 'Equipo de producción coordinando el montaje de un evento corporativo.',
