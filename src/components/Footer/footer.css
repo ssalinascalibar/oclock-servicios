@@ -25,12 +25,12 @@
     overflow-wrap: anywhere;
 }
 
-.footer-brand {
+.footer-logo {
+    display: block;
+    width: 12em;
+    max-width: 100%;
+    height: auto;
     margin-bottom: 1rem;
-    color: var(--color-white);
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
 }
 
 .footer-title {
