@@ -48,6 +48,10 @@
     border-color: var(--color-accent);
 }
 
+.our-services-media {
+    overflow: hidden;
+}
+
 .our-services-image {
     display: block;
     width: 100%;
@@ -102,5 +106,29 @@
 @media screen and (min-width: 1200px) {
     .our-services-card {
         flex-basis: calc((100% - 3rem) / 3);
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .our-services-card {
+        transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .our-services-link {
+        transition: color 0.25s ease;
+    }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .our-services-image {
+        transition: transform 0.3s ease;
+    }
+
+    .our-services-card:hover {
+        transform: translateY(-0.2em);
+    }
+
+    .our-services-card:hover .our-services-image {
+        transform: scale(1.03);
     }
 }

@@ -120,3 +120,9 @@
         gap: 2rem;
     }
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .footer-link {
+        transition: color 0.25s ease;
+    }
+}

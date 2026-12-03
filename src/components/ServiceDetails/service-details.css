@@ -250,3 +250,9 @@
         gap: 1.75rem 1.5rem;
     }
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .service-details-link {
+        transition: background-color 0.25s ease;
+    }
+}

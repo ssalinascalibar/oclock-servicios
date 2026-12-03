@@ -67,8 +67,24 @@
     text-decoration: none;
 }
 
+.hero-button:hover {
+    background: var(--color-primary);
+}
+
 .hero-button:disabled {
     cursor: not-allowed;
+}
+
+@keyframes hero-content-appear {
+    from {
+        opacity: 0;
+        transform: translateY(0.6em);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media screen and (min-width: 480px) {
@@ -102,5 +118,15 @@
     .hero-title {
         max-width: 100%;
         font-size: 3.5rem;
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .hero-content {
+        animation: hero-content-appear 0.7s ease-out;
+    }
+
+    .hero-button {
+        transition: background-color 0.25s ease;
     }
 }
