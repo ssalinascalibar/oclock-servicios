@@ -18,11 +18,12 @@
 
 .header-brand {
     max-width: 100%;
-    color: var(--color-primary);
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
+}
+
+.header-logo {
+    display: block;
+    width: 8em;
+    height: auto;
 }
 
 .header-toggle {
@@ -113,6 +114,10 @@
 }
 
 @media screen and (min-width: 768px) {
+    .header-logo {
+        width: 10em;
+    }
+
     .header-toggle {
         display: none;
     }
@@ -128,5 +133,11 @@
     .header-menu {
         flex-direction: row;
         align-items: center;
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    .header-logo {
+        width: 12em;
     }
 }
