@@ -217,6 +217,28 @@
     line-height: 1;
 }
 
+@keyframes service-details-image-appear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes service-details-content-appear {
+    from {
+        opacity: 0;
+        transform: translateY(0.5em);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media screen and (min-width: 992px) {
     .service-details {
         padding: 5rem 0;
@@ -254,5 +276,34 @@
 @media screen and (prefers-reduced-motion: no-preference) {
     .service-details-link {
         transition: background-color 0.25s ease;
+    }
+
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+        .service-details-image,
+        .service-details-content {
+            animation-duration: auto;
+            animation-timing-function: ease-out;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%;
+        }
+
+        .service-details-image {
+            animation-name: service-details-image-appear;
+        }
+
+        .service-details-content {
+            animation-name: service-details-content-appear;
+        }
+    }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .service-details-link-arrow {
+        transition: transform 0.25s ease;
+    }
+
+    .service-details-link:hover .service-details-link-arrow {
+        transform: translateX(0.2em);
     }
 }
