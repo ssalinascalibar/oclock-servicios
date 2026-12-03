@@ -1,0 +1,91 @@
+.whatsapp-button {
+    position: fixed;
+    right: calc(1.5em + env(safe-area-inset-right, 0em));
+    bottom: calc(1.5em + env(safe-area-inset-bottom, 0em));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5em;
+    height: 3.5em;
+    border-radius: 50%;
+    background: #25d366;
+    color: var(--color-white);
+    box-shadow: 0 0.25em 0.75em rgb(0 0 0 / 18%);
+    text-decoration: none;
+}
+
+.whatsapp-button[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+.whatsapp-button:focus-visible {
+    outline: 0.125em solid var(--color-primary);
+    outline-offset: 0.25em;
+}
+
+.whatsapp-button-label {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-bottom: 0.5em;
+    padding: 0.35em 0.7em;
+    border-radius: 0.35em;
+    background: var(--color-white);
+    color: var(--color-primary);
+    box-shadow: 0 0.125em 0.5em rgb(0 0 0 / 12%);
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.whatsapp-button-label::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border: 0.3em solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--color-white);
+    transform: translateX(-50%);
+}
+
+.whatsapp-button-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 1.9em;
+    height: 1.9em;
+    fill: currentColor;
+}
+
+/* La navegación móvil conserva prioridad sobre el botón flotante. */
+.whatsapp-navigation-layer {
+    position: relative;
+    z-index: 2;
+}
+
+/* Reserva espacio para que el botón no cubra los controles del formulario. */
+.whatsapp-contact-clearance .contact-form {
+    padding-right: calc(5.5em + env(safe-area-inset-right, 0em));
+}
+
+@media screen and (min-width: 992px) {
+    .whatsapp-button {
+        width: 4em;
+        height: 4em;
+    }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .whatsapp-button[href] {
+        transition: transform 0.25s ease;
+    }
+
+    .whatsapp-button[href]:hover {
+        transform: scale(1.05);
+    }
+}
