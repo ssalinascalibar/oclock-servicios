@@ -68,6 +68,10 @@
     flex-shrink: 0;
     width: 1.6em;
     height: auto;
+    aspect-ratio: 133 / 122;
+    background-color: var(--color-accent);
+    -webkit-mask: url('/images/brand/oclock-logo-isotipo-dark.svg') center / contain no-repeat;
+    mask: url('/images/brand/oclock-logo-isotipo-dark.svg') center / contain no-repeat;
 }
 
 .service-details-title {
