@@ -58,22 +58,29 @@
 
 .our-clients-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem 1.5rem;
+    /* Dos columnas por logotipo permiten centrar la última fila. */
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem 0.25rem;
     list-style: none;
 }
 
-.our-clients-name {
+.our-clients-item {
     display: flex;
+    grid-column: span 2;
     align-items: center;
     justify-content: center;
     min-width: 0;
-    padding: 0.625rem 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.5;
-    text-align: center;
-    overflow-wrap: anywhere;
+}
+
+.our-clients-item:nth-last-child(2) {
+    grid-column: 2 / span 2;
+}
+
+.our-clients-logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
 }
 
 @media screen and (min-width: 768px) {
@@ -90,12 +97,16 @@
     }
 
     .our-clients-grid {
-        grid-template-columns: repeat(4, 1fr);
-        column-gap: 2rem;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 1rem 0.5rem;
     }
 
-    .our-clients-name {
-        font-size: 1.125rem;
+    .our-clients-item:nth-last-child(2) {
+        grid-column: span 2;
+    }
+
+    .our-clients-item:last-child {
+        grid-column: 5 / span 2;
     }
 }
 
@@ -105,6 +116,14 @@
     }
 
     .our-clients-grid {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(14, 1fr);
+    }
+
+    .our-clients-item:nth-last-child(5) {
+        grid-column: 3 / span 2;
+    }
+
+    .our-clients-item:last-child {
+        grid-column: span 2;
     }
 }

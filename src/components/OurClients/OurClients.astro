@@ -15,7 +15,17 @@ import './our-clients.css';
 
         <ul class="our-clients-grid" role="list">
             {clients.map((client) => (
-                <li class="our-clients-name">{client}</li>
+                <li class="our-clients-item">
+                    <img
+                        class="our-clients-logo"
+                        src={client.image}
+                        alt={client.name}
+                        width="400"
+                        height="200"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </li>
             ))}
         </ul>
     </div>
