@@ -61,6 +61,11 @@ const contactDetails = [
         <form class="contact-form" method="post" action="/api/contact.php" data-submission-enabled="false" aria-labelledby="contact-form-title">
             <h3 class="contact-form-title" id="contact-form-title">Solicita una cotización</h3>
 
+            <div class="contact-honeypot" aria-hidden="true">
+                <label for="contact-website">Sitio web</label>
+                <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
             <div class="contact-fields">
                 <div class="contact-field">
                     <label class="contact-field-label" for="contact-name">Nombre y apellido <span aria-hidden="true">*</span></label>
