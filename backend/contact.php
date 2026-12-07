@@ -2,64 +2,68 @@
 
 declare(strict_types=1);
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 ini_set('display_errors', '0');
 
-function sendJsonResponse(int $statusCode, string $message): never
+function sendJsonResponse(int $statusCode, string $message, bool $success = false): never
 {
     http_response_code($statusCode);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
 
     echo json_encode([
-        'success' => false,
+        'success' => $success,
         'message' => $message,
     ], JSON_UNESCAPED_UNICODE);
 
     exit;
 }
 
-function getRateLimitDirectory(): string
+function getPrivatePath(string $configuredPath): string
 {
-    // Usar un directorio existente con permisos 0700, fuera del sitio público y del repositorio.
-    $configuredDirectory = getenv('CONTACT_RATE_LIMIT_DIR');
-
-    if (!is_string($configuredDirectory) || !str_starts_with($configuredDirectory, '/')) {
-        throw new RuntimeException('Invalid rate limit directory.');
+    if (!str_starts_with($configuredPath, '/')) {
+        throw new RuntimeException('Invalid private path.');
     }
 
-    $directory = @realpath($configuredDirectory);
+    $path = @realpath($configuredPath);
     $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
     $documentRoot = $documentRoot !== '' ? @realpath($documentRoot) : false;
 
-    if ($directory === false || !is_dir($directory) || $documentRoot === false) {
-        throw new RuntimeException('Rate limit directory unavailable.');
+    if ($path === false || $documentRoot === false) {
+        throw new RuntimeException('Private path unavailable.');
     }
 
     $blockedRoots = [$documentRoot];
-    $repositoryRoot = dirname(__DIR__, 2);
+    $repositoryRoot = dirname(__DIR__);
 
     if (is_file($repositoryRoot . '/package.json') || file_exists($repositoryRoot . '/.git')) {
         $blockedRoots[] = $repositoryRoot;
     }
 
     foreach ($blockedRoots as $root) {
-        if ($directory === $root || str_starts_with($directory, rtrim($root, '/') . '/')) {
+        if ($path === $root || str_starts_with($path, rtrim($root, '/') . '/')) {
             throw new RuntimeException('Private storage required.');
         }
     }
 
-    $permissions = @fileperms($directory);
+    $permissions = @fileperms($path);
 
-    if (str_contains($directory . '/', '/public_html/') || $permissions === false || ($permissions & 0077) !== 0) {
+    if (str_contains($path . '/', '/public_html/') || $permissions === false || ($permissions & 0077) !== 0) {
         throw new RuntimeException('Private storage required.');
     }
 
-    return $directory;
+    return $path;
 }
 
 function applyRateLimit(string $ipAddress): int
 {
-    $directory = getRateLimitDirectory();
+    $directory = getPrivatePath(getenv('CONTACT_RATE_LIMIT_DIR') ?: '');
+
+    if (!is_dir($directory)) {
+        throw new RuntimeException('Rate limit directory unavailable.');
+    }
+
     $filePath = $directory . '/contact-rate-limit.json';
 
     if (is_link($filePath)) {
@@ -145,6 +149,85 @@ function applyRateLimit(string $ipAddress): int
     }
 }
 
+function getSmtpConfig(): array
+{
+    $configPath = getPrivatePath(getenv('CONTACT_SMTP_CONFIG') ?: '');
+
+    if (!is_file($configPath) || !is_readable($configPath)) {
+        throw new RuntimeException('SMTP configuration unavailable.');
+    }
+
+    $config = require $configPath;
+
+    if (!is_array($config) || ($config['port'] ?? null) !== 465) {
+        throw new RuntimeException('Invalid SMTP configuration.');
+    }
+
+    foreach (['host', 'username', 'password', 'from', 'to'] as $field) {
+        if (!is_string($config[$field] ?? null) || trim($config[$field]) === '') {
+            throw new RuntimeException('Invalid SMTP configuration.');
+        }
+    }
+
+    foreach (['username', 'from', 'to'] as $field) {
+        if (filter_var($config[$field], FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('Invalid SMTP configuration.');
+        }
+    }
+
+    return $config;
+}
+
+function createContactMailer(array $data, array $config, string $serviceTitle): PHPMailer
+{
+    $mailer = new PHPMailer(true);
+    $mailer->isSMTP();
+    $mailer->Host = $config['host'];
+    $mailer->Port = $config['port'];
+    $mailer->SMTPAuth = true;
+    $mailer->Username = $config['username'];
+    $mailer->Password = $config['password'];
+    $mailer->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    $mailer->SMTPDebug = 0;
+    $mailer->Timeout = 15;
+    $mailer->CharSet = PHPMailer::CHARSET_UTF8;
+    $mailer->SMTPOptions = [
+        'ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+            'allow_self_signed' => false,
+        ],
+    ];
+    $mailer->setFrom($config['from'], 'Oclock Servicios');
+    $mailer->addAddress($config['to']);
+    $mailer->addReplyTo($data['email'], $data['fullName']);
+    $mailer->Subject = 'Nueva solicitud de cotización - Oclock Servicios';
+    $mailer->isHTML(true);
+
+    $fields = [
+        'Nombre y apellido' => $data['fullName'],
+        'Empresa' => $data['company'],
+        'Correo electrónico' => $data['email'],
+        'Teléfono' => $data['phone'] !== '' ? $data['phone'] : 'No indicado',
+        'Servicio de interés' => $serviceTitle,
+        'Mensaje' => $data['message'],
+    ];
+
+    $htmlBody = '<h1>Nueva solicitud de cotización</h1>';
+    $textBody = "Nueva solicitud de cotización\n\n";
+
+    foreach ($fields as $label => $value) {
+        $escapedValue = nl2br(htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        $htmlBody .= "<p><strong>{$label}</strong><br>{$escapedValue}</p>";
+        $textBody .= "{$label}:\n{$value}\n\n";
+    }
+
+    $mailer->Body = $htmlBody;
+    $mailer->AltBody = $textBody;
+
+    return $mailer;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     sendJsonResponse(405, 'Método no permitido.');
@@ -187,13 +270,13 @@ if (!empty($_FILES) || !is_string($website) || $website !== '') {
     sendJsonResponse(422, $invalidDataMessage);
 }
 
-// Mantener estos identificadores sincronizados con src/data/services.js.
+// Mantener estos identificadores y títulos sincronizados con src/data/services.js.
 $allowedServices = [
-    'mensajeria-y-despachos-express',
-    'fletes-y-despachos-express',
-    'transporte-de-pasajeros',
-    'catering',
-    'produccion-de-eventos',
+    'mensajeria-y-despachos-express' => 'Mensajería',
+    'fletes-y-despachos-express' => 'Fletes',
+    'transporte-de-pasajeros' => 'Transporte de pasajeros',
+    'catering' => 'Catering',
+    'produccion-de-eventos' => 'Producción de eventos',
 ];
 
 $fieldLimits = [
@@ -232,9 +315,21 @@ foreach ($fieldLimits as $field => $maxLength) {
 
 if (
     filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false
-    || !in_array($data['service'], $allowedServices, true)
+    || !array_key_exists($data['service'], $allowedServices)
 ) {
     sendJsonResponse(422, $invalidDataMessage);
 }
 
-sendJsonResponse(503, $serviceUnavailableMessage);
+try {
+    $smtpConfig = getSmtpConfig();
+    require_once __DIR__ . '/vendor/autoload.php';
+    $mailer = createContactMailer($data, $smtpConfig, $allowedServices[$data['service']]);
+
+    if (!$mailer->send()) {
+        sendJsonResponse(503, $serviceUnavailableMessage);
+    }
+} catch (Throwable) {
+    sendJsonResponse(503, $serviceUnavailableMessage);
+}
+
+sendJsonResponse(200, 'Tu solicitud fue enviada correctamente.', true);

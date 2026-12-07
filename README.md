@@ -67,6 +67,63 @@ Servidor local: http://localhost:4321/
 - Directorio de salida: `dist/`.
 - No requiere Node.js en producción.
 
+## Formulario de contacto
+
+El frontend conserva el endpoint `/api/contact.php` y mantiene el envío deshabilitado mediante `data-submission-enabled="false"`.
+
+El backend requiere PHP 8.4 con OpenSSL y mbstring. PHPMailer es la única dependencia de Composer. Desde `backend/`:
+
+```sh
+composer install --no-dev --prefer-dist --no-scripts --no-plugins
+composer audit
+php -l contact.php
+php -l smtp.example.php
+```
+
+Mantener `composer.json` y `composer.lock` en el repositorio. `vendor/` se genera con Composer y está excluido de Git.
+
+### Configuración privada
+
+- Copiar `backend/smtp.example.php` a un archivo fuera del repositorio y del directorio público, con permisos `0600`. Completar la contraseña únicamente en esa copia privada.
+- Configurar `CONTACT_SMTP_CONFIG` con la ruta absoluta del archivo privado, disponible para el proceso PHP. El ejemplo usa `mail.oclockservicios.cl`, puerto `465` y `info@oclockservicios.cl` como usuario, remitente y destinatario.
+- Configurar `CONTACT_RATE_LIMIT_DIR` con la ruta absoluta de un directorio privado existente, fuera del repositorio y de `public_html`, con permisos `0700` y escritura para PHP. El archivo de control se crea con permisos `0600`.
+- Si `open_basedir` está activo, permitir el acceso al backend, a la configuración SMTP y al directorio de control.
+- Configurar `post_max_size=32K`, `display_errors=Off` y el límite equivalente en el servidor web. Las solicitudes deben declarar `Content-Length`.
+
+Sin configuración válida, el endpoint responde HTTP 503. El control antispam conserva el honeypot, el límite de cinco intentos por IP en diez minutos y la depuración de registros vencidos al recibir solicitudes. Solo guarda hashes y marcas de tiempo.
+
+### Ubicación en el alojamiento
+
+Mantener todo el backend, incluido `vendor/`, fuera del directorio público. Ejemplo de distribución para una futura publicación:
+
+```text
+directorio-de-la-cuenta/
+├── oclock-backend/
+│   ├── contact.php
+│   ├── smtp.example.php
+│   ├── composer.json
+│   ├── composer.lock
+│   └── vendor/
+├── private/
+│   ├── smtp.php
+│   └── contact-rate-limit/
+└── public_html/
+    └── api/
+        └── contact.php
+```
+
+Para esa distribución, el archivo público `public_html/api/contact.php` solo cargaría el manejador privado:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__, 2) . '/oclock-backend/contact.php';
+```
+
+Este archivo público es una instrucción de despliegue; no se genera en `public/` ni en la compilación de Astro. La publicación y la habilitación del frontend quedan pendientes de autorización.
+
 ## Referencia visual
 
 https://ug-transportation.com/
