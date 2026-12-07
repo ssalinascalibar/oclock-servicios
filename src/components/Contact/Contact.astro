@@ -57,34 +57,34 @@ const contactDetails = [
             </ul>
         </div>
 
-        <!-- Formulario visual: sin controles de envío. Los cuatro inputs bloquean el envío implícito con Enter. -->
-        <form class="contact-form" aria-labelledby="contact-form-title">
+        <!-- Envío deshabilitado hasta implementar su procesamiento. -->
+        <form class="contact-form" method="post" aria-labelledby="contact-form-title">
             <h3 class="contact-form-title" id="contact-form-title">Solicita una cotización</h3>
 
             <div class="contact-fields">
                 <div class="contact-field">
-                    <label class="contact-field-label" for="contact-name">Nombre y apellido</label>
-                    <input class="contact-control" type="text" id="contact-name" name="fullName" autocomplete="name" />
+                    <label class="contact-field-label" for="contact-name">Nombre y apellido <span aria-hidden="true">*</span></label>
+                    <input class="contact-control" type="text" id="contact-name" name="fullName" autocomplete="name" required maxlength="100" />
                 </div>
 
                 <div class="contact-field">
-                    <label class="contact-field-label" for="contact-company">Empresa</label>
-                    <input class="contact-control" type="text" id="contact-company" name="company" autocomplete="organization" />
+                    <label class="contact-field-label" for="contact-company">Empresa <span aria-hidden="true">*</span></label>
+                    <input class="contact-control" type="text" id="contact-company" name="company" autocomplete="organization" required maxlength="150" />
                 </div>
 
                 <div class="contact-field">
-                    <label class="contact-field-label" for="contact-email">Correo electrónico</label>
-                    <input class="contact-control" type="email" id="contact-email" name="email" autocomplete="email" />
+                    <label class="contact-field-label" for="contact-email">Correo electrónico <span aria-hidden="true">*</span></label>
+                    <input class="contact-control" type="email" id="contact-email" name="email" autocomplete="email" required maxlength="254" />
                 </div>
 
                 <div class="contact-field">
                     <label class="contact-field-label" for="contact-phone">Teléfono</label>
-                    <input class="contact-control" type="tel" id="contact-phone" name="phone" autocomplete="tel" />
+                    <input class="contact-control" type="tel" id="contact-phone" name="phone" autocomplete="tel" maxlength="25" />
                 </div>
 
                 <div class="contact-field contact-field-wide">
-                    <label class="contact-field-label" for="contact-service">Servicio de interés</label>
-                    <select class="contact-control" id="contact-service" name="service">
+                    <label class="contact-field-label" for="contact-service">Servicio de interés <span aria-hidden="true">*</span></label>
+                    <select class="contact-control" id="contact-service" name="service" required>
                         <option value="" disabled selected>Selecciona un servicio</option>
                         {services.map((service) => (
                             <option value={service.id}>{service.title}</option>
@@ -93,12 +93,12 @@ const contactDetails = [
                 </div>
 
                 <div class="contact-field contact-field-wide">
-                    <label class="contact-field-label" for="contact-message">Cuéntanos qué necesitas</label>
-                    <textarea class="contact-control contact-message" id="contact-message" name="message" rows="5"></textarea>
+                    <label class="contact-field-label" for="contact-message">Cuéntanos qué necesitas <span aria-hidden="true">*</span></label>
+                    <textarea class="contact-control contact-message" id="contact-message" name="message" rows="5" required maxlength="2000"></textarea>
                 </div>
             </div>
 
-            <button class="contact-button" type="button" disabled>
+            <button class="contact-button" type="submit" disabled>
                 Enviar solicitud
                 <svg class="contact-button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M5 12h14m-6-6 6 6-6 6" />
