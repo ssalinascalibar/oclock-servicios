@@ -57,8 +57,8 @@ const contactDetails = [
             </ul>
         </div>
 
-        <!-- Envío deshabilitado hasta implementar su procesamiento. -->
-        <form class="contact-form" method="post" aria-labelledby="contact-form-title">
+        <!-- Activar data-submission-enabled solo cuando el endpoint PHP esté disponible. -->
+        <form class="contact-form" method="post" action="/api/contact.php" data-submission-enabled="false" aria-labelledby="contact-form-title">
             <h3 class="contact-form-title" id="contact-form-title">Solicita una cotización</h3>
 
             <div class="contact-fields">
@@ -99,11 +99,14 @@ const contactDetails = [
             </div>
 
             <button class="contact-button" type="submit" disabled>
-                Enviar solicitud
+                <span class="contact-button-text">Enviar solicitud</span>
                 <svg class="contact-button-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M5 12h14m-6-6 6 6-6 6" />
                 </svg>
             </button>
+            <p class="contact-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
     </div>
 </section>
+
+<script src="./contact.js"></script>
