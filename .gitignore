@@ -6,7 +6,6 @@ dist/
 
 # Dependencies
 node_modules/
-/backend/vendor/
 
 # Logs
 npm-debug.log*

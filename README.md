@@ -71,58 +71,40 @@ Servidor local: http://localhost:4321/
 
 El frontend conserva el endpoint `/api/contact.php` y mantiene el envío deshabilitado mediante `data-submission-enabled="false"`.
 
-El backend requiere PHP 8.4 con OpenSSL y mbstring. PHPMailer es la única dependencia de Composer. Desde `backend/`:
+El backend contiene únicamente `backend/contact.php`. El envío utiliza la función nativa `mail()` y requiere PHP 8.4 con esa función habilitada por el alojamiento, sin dependencias adicionales.
+
+Los correos se envían en texto plano UTF-8, con el asunto «Nueva solicitud de cotización - Oclock Servicios». El remitente es `Oclock Servicios <info@oclockservicios.cl>` y el destinatario es `info@oclockservicios.cl`. El correo validado del visitante se utiliza exclusivamente como Reply-To; se rechazan valores con CR o LF.
+
+`success: true` indica que `mail()` aceptó el correo para su entrega; no garantiza su recepción definitiva. Si el envío falla o el control antispam no está disponible, el endpoint responde HTTP 503 sin detalles internos.
+
+Verificación local:
 
 ```sh
-composer install --no-dev --prefer-dist --no-scripts --no-plugins
-composer audit
-php -l contact.php
-php -l smtp.example.php
+php -l backend/contact.php
+npm run build
 ```
 
-Mantener `composer.json` y `composer.lock` en el repositorio. `vendor/` se genera con Composer y está excluido de Git.
+### Control antispam privado
 
-### Configuración privada
-
-- Copiar `backend/smtp.example.php` a un archivo fuera del repositorio y del directorio público, con permisos `0600`. Completar la contraseña únicamente en esa copia privada.
-- Configurar `CONTACT_SMTP_CONFIG` con la ruta absoluta del archivo privado, disponible para el proceso PHP. El ejemplo usa `mail.oclockservicios.cl`, puerto `465` y `info@oclockservicios.cl` como usuario, remitente y destinatario.
-- Configurar `CONTACT_RATE_LIMIT_DIR` con la ruta absoluta de un directorio privado existente, fuera del repositorio y de `public_html`, con permisos `0700` y escritura para PHP. El archivo de control se crea con permisos `0600`.
-- Si `open_basedir` está activo, permitir el acceso al backend, a la configuración SMTP y al directorio de control.
+- Crear un directorio privado fuera del repositorio y de `public_html`, con permisos `0700` y escritura para el usuario que ejecuta PHP.
+- Definir `CONTACT_RATE_LIMIT_DIR` en el entorno del proceso PHP con la ruta absoluta de ese directorio. Ejemplo orientativo: `/home/USUARIO/private/contact-rate-limit`; reemplazarlo por la ruta real de la cuenta.
+- El archivo `contact-rate-limit.json` se crea con permisos `0600`. Solo guarda hashes de IP y marcas de tiempo, nunca el contenido del formulario.
+- Si `open_basedir` está activo, permitir el acceso al directorio de control.
 - Configurar `post_max_size=32K`, `display_errors=Off` y el límite equivalente en el servidor web. Las solicitudes deben declarar `Content-Length`.
 
-Sin configuración válida, el endpoint responde HTTP 503. El control antispam conserva el honeypot, el límite de cinco intentos por IP en diez minutos y la depuración de registros vencidos al recibir solicitudes. Solo guarda hashes y marcas de tiempo.
+Se conservan el honeypot, la validación de campos y servicios, el límite de 32 KB y el máximo de cinco intentos por IP en cualquier ventana de diez minutos. El archivo se lee y actualiza bajo un bloqueo exclusivo; los registros vencidos se eliminan al procesar nuevas solicitudes.
 
-### Ubicación en el alojamiento
+### Instalación y pruebas en HostingPlus
 
-Mantener todo el backend, incluido `vendor/`, fuera del directorio público. Ejemplo de distribución para una futura publicación:
+Procedimiento para ejecutar cuando se autoricen la publicación y las pruebas reales:
 
-```text
-directorio-de-la-cuenta/
-├── oclock-backend/
-│   ├── contact.php
-│   ├── smtp.example.php
-│   ├── composer.json
-│   ├── composer.lock
-│   └── vendor/
-├── private/
-│   ├── smtp.php
-│   └── contact-rate-limit/
-└── public_html/
-    └── api/
-        └── contact.php
-```
+1. Seleccionar PHP 8.4 para el dominio y confirmar que `mail()` esté habilitada. Configurar el directorio antispam y los límites anteriores.
+2. Compilar el sitio y copiar el contenido de `dist/` a `public_html/`. Copiar manualmente `backend/contact.php` a `public_html/api/contact.php`, con permisos `0644` y lectura para PHP.
+3. Comprobar que `/api/contact.php` se ejecute como PHP en el mismo origen del formulario. Verificar respuestas JSON: 405 para GET, 422 para campos inválidos o honeypot ocupado, 413 para más de 32 KB y 429 al superar cinco intentos. Un cuerpo sin longitud declarada recibe 411.
+4. Tras esperar la ventana del control antispam, realizar un POST válido autorizado. Comprobar el JSON, la recepción en `info@oclockservicios.cl`, las tildes, los nombres de servicios, el teléfono vacío como «No indicado» y la dirección de respuesta.
+5. Solo después de esas pruebas, cambiar `data-submission-enabled` a `"true"` en `Contact.astro`, volver a compilar y publicar el frontend. El script existente habilitará el botón y mantendrá los estados de carga, éxito y error.
 
-Para esa distribución, el archivo público `public_html/api/contact.php` solo cargaría el manejador privado:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require dirname(__DIR__, 2) . '/oclock-backend/contact.php';
-```
-
-Este archivo público es una instrucción de despliegue; no se genera en `public/` ni en la compilación de Astro. La publicación y la habilitación del frontend quedan pendientes de autorización.
+En el repositorio, el archivo PHP debe permanecer fuera de `public/`. La compilación de Astro no lo incluye en `dist/`: Cloudflare Pages solo debe publicar esos recursos estáticos y no ejecuta este backend PHP. La copia a HostingPlus es un paso separado.
 
 ## Referencia visual
 
