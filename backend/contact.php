@@ -20,17 +20,26 @@ function sendJsonResponse(int $statusCode, string $message, bool $success = fals
 
 function getRateLimitDirectory(): string
 {
-    $configuredDirectory = getenv('CONTACT_RATE_LIMIT_DIR') ?: '';
+    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    $documentRoot = $documentRoot !== '' ? @realpath($documentRoot) : false;
+
+    if ($documentRoot === false) {
+        throw new RuntimeException('Rate limit directory unavailable.');
+    }
+
+    $configuredDirectory = getenv('CONTACT_RATE_LIMIT_DIR');
+
+    if ($configuredDirectory === false) {
+        $configuredDirectory = dirname($documentRoot) . '/contact-rate-limit';
+    }
 
     if (!str_starts_with($configuredDirectory, '/')) {
         throw new RuntimeException('Invalid rate limit directory.');
     }
 
     $directory = @realpath($configuredDirectory);
-    $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
-    $documentRoot = $documentRoot !== '' ? @realpath($documentRoot) : false;
 
-    if ($directory === false || !is_dir($directory) || $documentRoot === false) {
+    if ($directory === false || !is_dir($directory)) {
         throw new RuntimeException('Rate limit directory unavailable.');
     }
 

@@ -86,8 +86,9 @@ npm run build
 
 ### Control antispam privado
 
-- Crear un directorio privado fuera del repositorio y de `public_html`, con permisos `0700` y escritura para el usuario que ejecuta PHP.
-- Definir `CONTACT_RATE_LIMIT_DIR` en el entorno del proceso PHP con la ruta absoluta de ese directorio. Ejemplo orientativo: `/home/USUARIO/private/contact-rate-limit`; reemplazarlo por la ruta real de la cuenta.
+- Mantener un directorio privado `contact-rate-limit` junto a `public_html`, fuera del repositorio, con permisos `0700` y escritura para el usuario que ejecuta PHP. Debe existir previamente; el endpoint no lo crea.
+- Si `CONTACT_RATE_LIMIT_DIR` no está definida, el endpoint resuelve `DOCUMENT_ROOT` mediante `realpath` y busca `contact-rate-limit` en su directorio padre. Esta disposición no requiere configurar una variable de entorno.
+- Opcionalmente, definir `CONTACT_RATE_LIMIT_DIR` con otra ruta absoluta privada. Tiene prioridad sobre la ruta automática; ambas se resuelven con `realpath` y conservan las comprobaciones de ubicación y permisos. Una configuración inválida devuelve HTTP 503.
 - El archivo `contact-rate-limit.json` se crea con permisos `0600`. Solo guarda hashes de IP y marcas de tiempo, nunca el contenido del formulario.
 - Si `open_basedir` está activo, permitir el acceso al directorio de control.
 - Configurar `post_max_size=32K`, `display_errors=Off` y el límite equivalente en el servidor web. Las solicitudes deben declarar `Content-Length`.
