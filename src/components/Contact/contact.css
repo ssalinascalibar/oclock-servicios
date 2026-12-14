@@ -85,6 +85,11 @@
     stroke-linejoin: round;
 }
 
+.contact-whatsapp-icon {
+    fill: currentColor;
+    stroke: none;
+}
+
 .contact-detail-content {
     min-width: 0;
 }
