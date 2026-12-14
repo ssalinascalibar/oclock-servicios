@@ -8,7 +8,7 @@ export const services = [
         features: [
             {
                 title: 'Gestiones administrativas',
-                description: 'Compras y gestiones administrativas. Gestiones y trámites bancarios.',
+                description: 'Compras y gestiones administrativas. Gestiones y trámites bancarios. Gestión de compra y despacho de flores, chocolates, timbres, galvanos, medallas, diplomas, pins, chapitas y materiales de oficina.',
             },
             {
                 title: 'Trámites especializados',
@@ -112,7 +112,7 @@ export const services = [
         features: [
             {
                 title: 'Coffee breaks y reuniones',
-                description: 'Montaje completo con insumos dulces, salados y bebestibles para capacitaciones, directorios y encuentros ejecutivos.',
+                description: 'Montaje completo con insumos dulces, salados y bebestibles (tapaditos, canapés, mini pizzas, mini pasteles, brochetas de fruta, mini empanadas, sándwiches de molde en distintos formatos, brochetas saladas, mini sopaipillas y tortas) para capacitaciones, directorios y encuentros ejecutivos.',
             },
             {
                 title: 'Jornadas operativas e inventarios',
