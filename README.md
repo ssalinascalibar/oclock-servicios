@@ -69,7 +69,7 @@ Servidor local: http://localhost:4321/
 
 ## Formulario de contacto
 
-El frontend conserva el endpoint `/api/contact.php` y mantiene el envío deshabilitado mediante `data-submission-enabled="false"`.
+El formulario está habilitado mediante `data-submission-enabled="true"` y conserva la ruta relativa `/api/contact.php`. El correo definitivo es `info@oclockservicios.cl`.
 
 El backend contiene únicamente `backend/contact.php`. El envío utiliza la función nativa `mail()` y requiere PHP 8.4 con esa función habilitada por el alojamiento, sin dependencias adicionales.
 
@@ -97,13 +97,15 @@ Se conservan el honeypot, la validación de campos y servicios, el límite de 32
 
 ### Instalación y pruebas en HostingPlus
 
-Procedimiento para ejecutar cuando se autoricen la publicación y las pruebas reales:
+El backend PHP ya fue instalado y probado satisfactoriamente en HostingPlus, incluyendo el envío y recepción de correos, la validación de datos y la protección antispam. Queda pendiente publicar el frontend habilitado y realizar la prueba integral del formulario desde HostingPlus.
+
+Procedimiento de referencia para la instalación y las pruebas:
 
 1. Seleccionar PHP 8.4 para el dominio y confirmar que `mail()` esté habilitada. Configurar el directorio antispam y los límites anteriores.
 2. Compilar el sitio y copiar el contenido de `dist/` a `public_html/`. Copiar manualmente `backend/contact.php` a `public_html/api/contact.php`, con permisos `0644` y lectura para PHP.
 3. Comprobar que `/api/contact.php` se ejecute como PHP en el mismo origen del formulario. Verificar respuestas JSON: 405 para GET, 422 para campos inválidos o honeypot ocupado, 413 para más de 32 KB y 429 al superar cinco intentos. Un cuerpo sin longitud declarada recibe 411.
 4. Tras esperar la ventana del control antispam, realizar un POST válido autorizado. Comprobar el JSON, la recepción en `info@oclockservicios.cl`, las tildes, los nombres de servicios, el teléfono vacío como «No indicado» y la dirección de respuesta.
-5. Solo después de esas pruebas, cambiar `data-submission-enabled` a `"true"` en `Contact.astro`, volver a compilar y publicar el frontend. El script existente habilitará el botón y mantendrá los estados de carga, éxito y error.
+5. El frontend ya tiene `data-submission-enabled="true"` en `Contact.astro`. Tras su publicación autorizada, realizar la prueba integral desde el formulario en HostingPlus: comprobar el envío, la recepción en `info@oclockservicios.cl` y los estados de carga, éxito y error que mantiene el script existente.
 
 En el repositorio, el archivo PHP debe permanecer fuera de `public/`. La compilación de Astro no lo incluye en `dist/`: Cloudflare Pages solo debe publicar esos recursos estáticos y no ejecuta este backend PHP. La copia a HostingPlus es un paso separado.
 
